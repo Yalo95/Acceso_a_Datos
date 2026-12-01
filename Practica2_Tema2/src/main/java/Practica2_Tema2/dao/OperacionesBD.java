@@ -1,15 +1,16 @@
-package Practica2_Tema2;
+package Practica2_Tema2.dao;
 
 import Practica2_Tema2.conexion.Conexion;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.List;
 
-public class Gestion_BD {
-    Conexion conexion = new Conexion();
+public class OperacionesBD {
+    //Conexion conexion = new Conexion();
 
-    public void vaciarTablas(){
+    /*public void vaciarTablas(){
         String queryDelete =  "ALTER TABLE ? DELETE FOREIGN KEY ?;";
 
 
@@ -34,4 +35,6 @@ public class Gestion_BD {
             throw new RuntimeException(e);
         }
     }
+   /* public String muestraQuery(String sql){}
+    public String muestraQuery(String sql, List<Object> parametros){} */
 }
