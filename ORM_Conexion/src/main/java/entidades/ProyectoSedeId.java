@@ -3,13 +3,13 @@ package entidades;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
-import java.io.Serial;
+
 import java.io.Serializable;
 import java.util.Objects;
 
 @Embeddable
 public class ProyectoSedeId implements Serializable {
-    @Serial
+
     private static final long serialVersionUID = -2311629933387497406L;
     @Column(name = "id_proy", nullable = false)
     private Integer idProy;

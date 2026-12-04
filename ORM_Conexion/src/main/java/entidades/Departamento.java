@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 @Table(name = "departamento")
 public class Departamento {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    //@GeneratedValue(strategy = GenerationType.IDENTITY) Para que lo gestione la BD, por eso lo comenta.
     @Column(name = "id_depto", nullable = false)
     private Integer id;
 

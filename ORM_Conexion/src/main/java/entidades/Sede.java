@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 @Table(name = "sede")
 public class Sede {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    //@GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_sede", nullable = false)
     private Integer id;
 
