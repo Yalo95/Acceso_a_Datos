@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 
 public class VentanaGestionDatos extends JFrame {
+
     private JPanel panel = new JPanel();
 
 
@@ -32,6 +33,7 @@ public class VentanaGestionDatos extends JFrame {
         panel.add(consultas);
         panel.add(volver);
         add(panel);
+
         //****CATEGORIAS****//
         categorias.addActionListener(e -> {
             new GestionCategorias().mostrarMenu();
@@ -41,22 +43,17 @@ public class VentanaGestionDatos extends JFrame {
             new GestionSocios().mostrarMenu();
         });
         //****VIDEOJUEGOS****//
-
-
-        //****ALQUILER****//
-
+        videojuegos.addActionListener(e -> {
+            new GestionVideojuegos().mostrarMenu();
+        });
+        //****ALQUILERES****//
+        alquileres.addActionListener(e -> {
+            new GestionAlquileres().mostrarMenu();
+        });
+        //****BOTÓN DE VOLVER AL MENÚ PRINCIPAL****//
         volver.addActionListener(e -> {
             dispose(); // Cierra la ventana y vuelve al menú principal
         });
     }
-
-
-
-    //***********VIDEOJUEGOS**********
-
-
-
-    //***********ALQUILERES**********
-
 }
 

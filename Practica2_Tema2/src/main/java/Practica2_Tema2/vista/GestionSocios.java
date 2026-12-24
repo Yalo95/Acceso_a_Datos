@@ -102,7 +102,7 @@ public class GestionSocios {
         }
     }
     //Sacamos una lista con los id, nombres y apellidos de los socios.
-    private void listarSocios() {
+    public void listarSocios() {
         try {
             List<Socio> sociosList = socioDAO.listarTodos();
             if (sociosList.isEmpty()) {
@@ -119,5 +119,4 @@ public class GestionSocios {
             EntradaDatos.getInstance().mostrarError("Error al listar los datos de los socios: " + e.getMessage());
         }
     }
-
 }
