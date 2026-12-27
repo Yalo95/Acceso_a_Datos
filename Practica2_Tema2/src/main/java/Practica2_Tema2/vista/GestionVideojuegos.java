@@ -1,8 +1,7 @@
 package Practica2_Tema2.vista;
 
-import Practica2_Tema2.dao.CategoriaDAO;
-import Practica2_Tema2.dao.VideojuegoDAO;
-import Practica2_Tema2.modelo.Categoria;
+import Practica2_Tema2.controlador.VideojuegoController;
+
 import Practica2_Tema2.modelo.Videojuego;
 
 import javax.swing.*;
@@ -12,9 +11,7 @@ import java.util.List;
 
 public class GestionVideojuegos {
 
-    VideojuegoDAO videojuegoDAO = new VideojuegoDAO();
-    CategoriaDAO categoriaDAO = new CategoriaDAO();
-
+    VideojuegoController videojuegoController = new VideojuegoController();
     public void mostrarMenu(){
         String[] opciones = {"Alta videojuegos", "Modificar videojuegos", "Eliminar videojuegos", "Listar videojuegos"};
         int opcion = JOptionPane.showOptionDialog(null, "¿Qué quieres hacer?", "Videojuegos", JOptionPane.DEFAULT_OPTION,
@@ -45,14 +42,9 @@ public class GestionVideojuegos {
             return;
         }
         try{
-            Categoria c = categoriaDAO.buscarPorId(categoriaNuevoVideojuego);
-            if (c == null){
-                EntradaDatos.getInstance().mostrarError("No existe ninguna categoría con ese id");
-                return;
-            }
-            videojuegoDAO.insertar(new Videojuego(0, tituloNuevoVideojuego, plataformaNuevoVideojuego, desarrolladoraNuevoVideojuego, categoriaNuevoVideojuego));
+            videojuegoController.alta(tituloNuevoVideojuego, plataformaNuevoVideojuego, desarrolladoraNuevoVideojuego, categoriaNuevoVideojuego);
             EntradaDatos.getInstance().mostrarMensaje("Nuevo videojuego añadido correctamente.");
-        } catch (SQLException e){
+        } catch (SQLException | IllegalArgumentException e){
             EntradaDatos.getInstance().mostrarError("El videojuego no se pudo añadir correctamente: " + e.getMessage());
         }
     }
@@ -63,11 +55,7 @@ public class GestionVideojuegos {
             return; //Para asegurar que no se rompa el programa si el id introducido es null
         }
         try {
-            Videojuego v = videojuegoDAO.buscarPorId(id);
-            if (v == null) {
-                EntradaDatos.getInstance().mostrarError("No existe ningún videojuego con ese id");
-                return;
-            }
+            Videojuego v = videojuegoController.buscar(id);
             String tituloVideojuegoModificado = EntradaDatos.getInstance().leerTexto("Nuevo título(actual: " + v.getTitulo() + ")");
             String plataformaVideojuegoModificado = EntradaDatos.getInstance().leerTexto("Nueva plataforma(actual: " + v.getPlataforma() + ")");
             String desarrolladoraVideojuegoModificado = EntradaDatos.getInstance().leerTexto("Nueva desarrolladora(actual: " + v.getDesarrolladora() + ")");
@@ -76,18 +64,9 @@ public class GestionVideojuegos {
             if (tituloVideojuegoModificado == null || plataformaVideojuegoModificado == null || desarrolladoraVideojuegoModificado == null || categoriaVideojuegoModificado == null) {
                 return;
             }
-            Categoria c = categoriaDAO.buscarPorId(categoriaVideojuegoModificado);
-            if (c == null){
-                EntradaDatos.getInstance().mostrarError("No existe ninguna categoría con ese id");
-                return;
-            }
-            v.setTitulo(tituloVideojuegoModificado);
-            v.setPlataforma(plataformaVideojuegoModificado);
-            v.setDesarrolladora(desarrolladoraVideojuegoModificado);
-            v.setCategoria(categoriaVideojuegoModificado);
-            videojuegoDAO.actualizar(v);
+            videojuegoController.modificar(id, tituloVideojuegoModificado, plataformaVideojuegoModificado, desarrolladoraVideojuegoModificado, categoriaVideojuegoModificado);
             EntradaDatos.getInstance().mostrarMensaje("La modificación del videojuego ha sido realizada con éxito");
-        }catch (SQLException e){
+        }catch (SQLException | IllegalArgumentException e){
             EntradaDatos.getInstance().mostrarError("El videojuego no se pudo modificar correctamente: " + e.getMessage());
         }
     }
@@ -100,12 +79,8 @@ public class GestionVideojuegos {
                 EntradaDatos.getInstance().mostrarError("Debe introducir el id del videojuego que quiere eliminar");
                 return;
             }
-            Videojuego videojuegoBorrar = videojuegoDAO.buscarPorId(idVideojuegoEliminar);
-            if (videojuegoBorrar == null) {
-                EntradaDatos.getInstance().mostrarError("No existe el videojuego que quiere eliminar");
-                return;
-            }
-            int numeroAlquileres = videojuegoDAO.contarAlquileres(videojuegoBorrar.getId());
+            Videojuego videojuegoBorrar = videojuegoController.buscar(idVideojuegoEliminar);
+            int numeroAlquileres = videojuegoController.contarAlquileres(videojuegoBorrar.getId());
             boolean pregunta;
             if (numeroAlquileres > 0){
                 pregunta = EntradaDatos.getInstance().confirmar("El videojuego " + videojuegoBorrar.getTitulo() + " tiene " + numeroAlquileres +
@@ -116,16 +91,16 @@ public class GestionVideojuegos {
             if (!pregunta) { //Si no ha confirmado no hace nada
                 return;
             }
-            videojuegoDAO.eliminar(idVideojuegoEliminar);
+            videojuegoController.eliminar(idVideojuegoEliminar);
             EntradaDatos.getInstance().mostrarMensaje(videojuegoBorrar.getTitulo() + " eliminado con éxito.");
-        } catch (SQLException e){
+        } catch (SQLException | IllegalArgumentException e){
             EntradaDatos.getInstance().mostrarError("El videojuego no se pudo eliminar correctamente: " + e.getMessage());
         }
     }
     //Sacamos una lista con los id, titulos y demás datos de los videojuegos.
     public void listarVideojuegos() {
         try {
-            List<Videojuego> videoJuegosList = videojuegoDAO.listarTodos();
+            List<Videojuego> videoJuegosList = videojuegoController.listar();
             if (videoJuegosList.isEmpty()) {
                 EntradaDatos.getInstance().mostrarMensaje("No hay videojuegos");
             }else {
@@ -137,7 +112,7 @@ public class GestionVideojuegos {
                 }
                 EntradaDatos.getInstance().mostrarMensaje("Resultado: " + "\n" + datovideojuegos);
             }
-        }catch (SQLException e){
+        }catch (SQLException | IllegalArgumentException e){
             EntradaDatos.getInstance().mostrarError("Error al listar los datos de los videojuegos: " + e.getMessage());
         }
     }

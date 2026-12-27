@@ -1,6 +1,6 @@
 package Practica2_Tema2.vista;
 
-import Practica2_Tema2.dao.CategoriaDAO;
+import Practica2_Tema2.controlador.CategoriaController;
 import Practica2_Tema2.modelo.Categoria;
 
 import javax.swing.*;
@@ -8,8 +8,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class GestionCategorias {
-
-    CategoriaDAO categoriaDAO = new CategoriaDAO();
+    CategoriaController controller = new CategoriaController();
 
     public void mostrarMenu(){
         String[] opciones = {"Alta Categorías", "Modificar Categorías", "Eliminar Categorías", "Listar Categorías"};
@@ -37,9 +36,9 @@ public class GestionCategorias {
             return;
         }
         try{
-            categoriaDAO.insertar(new Categoria(0,nombreNuevaCategoria));
+            controller.alta(nombreNuevaCategoria);
             EntradaDatos.getInstance().mostrarMensaje("Nueva categoría añadida correctamente.");
-        } catch (SQLException e){
+        } catch (SQLException | IllegalArgumentException e){
             EntradaDatos.getInstance().mostrarError("La categoria no se pudo añadir correctamente: " + e.getMessage());
         }
     }
@@ -50,21 +49,16 @@ public class GestionCategorias {
             return; //Para asegurar que no se rompa el programa si el id introducido es null
         }
         try {
-            Categoria c = categoriaDAO.buscarPorId(id);
-            if (c == null) {
-                EntradaDatos.getInstance().mostrarError("No existe ninguna categoría con ese id");
-                return;
-            }
+            Categoria c = controller.buscar(id);
             String nuevoNombre = EntradaDatos.getInstance().leerTexto("Nuevo nombre(actual: " + c.getNombre() +
                     ")");
             if (nuevoNombre == null) {
                 return;
             } else {
-                c.setNombre(nuevoNombre);
-                categoriaDAO.actualizar(c);
+                controller.modificar(id, nuevoNombre);
                 EntradaDatos.getInstance().mostrarMensaje("La modificación de la categoría ha sido realizada con éxito");
             }
-        }catch (SQLException e){
+        }catch (SQLException | IllegalArgumentException e){
             EntradaDatos.getInstance().mostrarError("La categoría no se pudo modificar correctamente: " + e.getMessage());
         }
     }
@@ -74,15 +68,10 @@ public class GestionCategorias {
         Integer idCategoriaEliminar = EntradaDatos.getInstance().leerEntero("Id de la categoría que desea eliminar");
         try{
             if (idCategoriaEliminar == null){
-                EntradaDatos.getInstance().mostrarError("Debe introducir el id de la categoría que quiere eliminar");
                 return;
             }
-            Categoria categoriaBorrar = categoriaDAO.buscarPorId(idCategoriaEliminar);
-            if (categoriaBorrar == null) {
-                EntradaDatos.getInstance().mostrarError("No existe la categoría que quiere eliminar");
-                return;
-            }
-            int numeroVideojuegos = categoriaDAO.contarVideojuegos(categoriaBorrar.getId());
+            Categoria categoriaBorrar = controller.buscar(idCategoriaEliminar);
+            int numeroVideojuegos = controller.contarVideojuegos(categoriaBorrar.getId());
             boolean pregunta;
             if (numeroVideojuegos > 0){
                 pregunta = EntradaDatos.getInstance().confirmar("La categoría " + categoriaBorrar.getNombre() + " tiene " + numeroVideojuegos +
@@ -93,16 +82,16 @@ public class GestionCategorias {
             if (!pregunta) { //Si no ha confirmado no hace nada
                 return;
             }
-            categoriaDAO.eliminar(idCategoriaEliminar);
+            controller.eliminar(idCategoriaEliminar);
             EntradaDatos.getInstance().mostrarMensaje("Categoría " + categoriaBorrar.getNombre() + " eliminada con éxito.");
-        } catch (SQLException e){
+        } catch (SQLException | IllegalArgumentException e){
             EntradaDatos.getInstance().mostrarError("La categoria no se pudo eliminar correctamente: " + e.getMessage());
         }
     }
     //Sacamos una lista con los id y los nombres de las categorias.
     public void listarCategorias() {
         try {
-            List<Categoria> categoriaList = categoriaDAO.listarTodos();
+            List<Categoria> categoriaList = controller.listar();
             if (categoriaList.isEmpty()) {
                 EntradaDatos.getInstance().mostrarMensaje("No hay categorías");
             }else {

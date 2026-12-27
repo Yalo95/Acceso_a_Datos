@@ -1,6 +1,6 @@
 package Practica2_Tema2.vista;
 
-import Practica2_Tema2.dao.SocioDAO;
+import Practica2_Tema2.controlador.SocioController;
 import Practica2_Tema2.modelo.Socio;
 
 import javax.swing.*;
@@ -9,7 +9,7 @@ import java.util.List;
 
 public class GestionSocios {
 
-    SocioDAO socioDAO = new SocioDAO();
+    SocioController socioController = new SocioController();
 
     public void mostrarMenu(){
         String[] opciones = {"Alta Socios", "Modificar Socios", "Eliminar Socios", "Listar Socios"};
@@ -38,9 +38,9 @@ public class GestionSocios {
             return;
         }
         try{
-            socioDAO.insertar(new Socio(0, nombreNuevoSocio, apellidoNuevoSocio));
+            socioController.alta(nombreNuevoSocio, apellidoNuevoSocio);
             EntradaDatos.getInstance().mostrarMensaje("Nuevo socio añadido correctamente.");
-        } catch (SQLException e){
+        } catch (SQLException | IllegalArgumentException e){
             EntradaDatos.getInstance().mostrarError("El socio no se pudo añadir correctamente: " + e.getMessage());
         }
     }
@@ -51,22 +51,16 @@ public class GestionSocios {
             return; //Para asegurar que no se rompa el programa si el id introducido es null
         }
         try {
-            Socio s = socioDAO.buscarPorId(id);
-            if (s == null) {
-                EntradaDatos.getInstance().mostrarError("No existe ningún socio con ese id");
-                return;
-            }
+            Socio s = socioController.buscar(id);
+
             String nombreSocioModificado = EntradaDatos.getInstance().leerTexto("Nuevo nombre(actual: " + s.getNombre() + ")");
             String apellidoSocioModificado = EntradaDatos.getInstance().leerTexto("Nuevos apellidos(actual: " + s.getApellidos() + ")");
             if (nombreSocioModificado == null || apellidoSocioModificado == null) {
                 return;
-            } else {
-                s.setNombre(nombreSocioModificado);
-                s.setApellidos(apellidoSocioModificado);
-                socioDAO.actualizar(s);
-                EntradaDatos.getInstance().mostrarMensaje("La modificación del socio ha sido realizada con éxito");
             }
-        }catch (SQLException e){
+            socioController.modificar(id,nombreSocioModificado,apellidoSocioModificado);
+            EntradaDatos.getInstance().mostrarMensaje("La modificación del socio ha sido realizada con éxito");
+        }catch (SQLException | IllegalArgumentException e){
             EntradaDatos.getInstance().mostrarError("El socio no se pudo modificar correctamente: " + e.getMessage());
         }
     }
@@ -76,15 +70,10 @@ public class GestionSocios {
         Integer idSocioEliminar = EntradaDatos.getInstance().leerEntero("Id del socio que desea eliminar");
         try{
             if (idSocioEliminar == null){
-                EntradaDatos.getInstance().mostrarError("Debe introducir el id del socio que quiere eliminar");
                 return;
             }
-            Socio socioBorrar = socioDAO.buscarPorId(idSocioEliminar);
-            if (socioBorrar == null) {
-                EntradaDatos.getInstance().mostrarError("No existe el socio que quiere eliminar");
-                return;
-            }
-            int numeroAlquileres = socioDAO.contarAlquileres(socioBorrar.getId());
+            Socio socioBorrar = socioController.buscar(idSocioEliminar);
+            int numeroAlquileres = socioController.contarAlquileres(socioBorrar.getId());
             boolean pregunta;
             if (numeroAlquileres > 0){
                 pregunta = EntradaDatos.getInstance().confirmar("El socio " + socioBorrar.getNombre() + " tiene " + numeroAlquileres +
@@ -95,16 +84,16 @@ public class GestionSocios {
             if (!pregunta) { //Si no ha confirmado no hace nada
                 return;
             }
-            socioDAO.eliminar(idSocioEliminar);
+            socioController.eliminar(idSocioEliminar);
             EntradaDatos.getInstance().mostrarMensaje("Socio " + socioBorrar.getNombre() + " eliminado con éxito.");
-        } catch (SQLException e){
+        } catch (SQLException | IllegalArgumentException e){
             EntradaDatos.getInstance().mostrarError("El socio no se pudo eliminar correctamente: " + e.getMessage());
         }
     }
     //Sacamos una lista con los id, nombres y apellidos de los socios.
     public void listarSocios() {
         try {
-            List<Socio> sociosList = socioDAO.listarTodos();
+            List<Socio> sociosList = socioController.listar();
             if (sociosList.isEmpty()) {
                 EntradaDatos.getInstance().mostrarMensaje("No hay socios");
             }else {
@@ -115,7 +104,7 @@ public class GestionSocios {
                 }
                 EntradaDatos.getInstance().mostrarMensaje("Resultado: " + "\n" + datoSocios);
             }
-        }catch (SQLException e){
+        }catch (SQLException | IllegalArgumentException e){
             EntradaDatos.getInstance().mostrarError("Error al listar los datos de los socios: " + e.getMessage());
         }
     }
