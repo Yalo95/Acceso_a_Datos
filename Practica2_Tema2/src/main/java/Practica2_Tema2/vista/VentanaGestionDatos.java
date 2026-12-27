@@ -50,6 +50,10 @@ public class VentanaGestionDatos extends JFrame {
         alquileres.addActionListener(e -> {
             new GestionAlquileres().mostrarMenu();
         });
+        //****ALQUILERES****//
+        consultas.addActionListener(e -> {
+            new GestionConsultas().mostrarMenu();
+        });
         //****BOTÓN DE VOLVER AL MENÚ PRINCIPAL****//
         volver.addActionListener(e -> {
             dispose(); // Cierra la ventana y vuelve al menú principal

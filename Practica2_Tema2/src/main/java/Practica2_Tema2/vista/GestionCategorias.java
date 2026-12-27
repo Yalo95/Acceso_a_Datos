@@ -100,7 +100,7 @@ public class GestionCategorias {
         }
     }
     //Sacamos una lista con los id y los nombres de las categorias.
-    private void listarCategorias() {
+    public void listarCategorias() {
         try {
             List<Categoria> categoriaList = categoriaDAO.listarTodos();
             if (categoriaList.isEmpty()) {

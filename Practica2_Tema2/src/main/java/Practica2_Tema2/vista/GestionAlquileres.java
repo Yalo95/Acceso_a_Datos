@@ -20,7 +20,7 @@ public class GestionAlquileres {
 
     public void mostrarMenu(){
         String[] opciones = {"Alquiler", "Devolver alquiler", "Modificar alquiler", "Listar alquileres"};
-        int opcion = JOptionPane.showOptionDialog(null, "¿Qué quieres hacer?", "Socios", JOptionPane.DEFAULT_OPTION,
+        int opcion = JOptionPane.showOptionDialog(null, "¿Qué quieres hacer?", "Alquileres", JOptionPane.DEFAULT_OPTION,
                 JOptionPane.QUESTION_MESSAGE, null, opciones, opciones[0]);
 
         switch (opcion) {
