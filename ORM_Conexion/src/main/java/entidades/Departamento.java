@@ -6,14 +6,14 @@ import jakarta.persistence.*;
 @Table(name = "departamento")
 public class Departamento {
     @Id
-    //@GeneratedValue(strategy = GenerationType.IDENTITY) Para que lo gestione la BD, por eso lo comenta.
+    @GeneratedValue(strategy = GenerationType.IDENTITY) //Para que lo gestione la BD, por eso lo comenta.
     @Column(name = "id_depto", nullable = false)
     private Integer id;
 
     @Column(name = "nom_depto", nullable = false, length = 32)
     private String nomDepto;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "id_sede", nullable = false)
     private Sede idSede;
 

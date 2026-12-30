@@ -15,8 +15,8 @@ public class Insertar {
         try
         {
             tx.begin();
-            //SEDES
-            /*Sede sede = new Sede();
+            /*//SEDES
+            Sede sede = new Sede();
             sede.setId(3);
             sede.setNomSede("Granada");
             em.persist(sede);
@@ -99,14 +99,14 @@ public class Insertar {
             sedeRepetida.setNomSede("Granada");
             em.persist(sedeRepetida);*/
 
-            //PRUEBA2
+            /*//PRUEBA2
             Sede granada = em.find(Sede.class, 3); //em.find() busca un registro por su clave primaria y te lo devuelve como objeto Java.
             //Buscamos en la BD la sede con id 3 (Granada). Si no existe, devuelve null
             Departamento deptRepetido = new Departamento();
             deptRepetido.setId(50);
             deptRepetido.setNomDepto("Finanzas");
             deptRepetido.setIdSede(granada);
-            em.persist(deptRepetido);
+            em.persist(deptRepetido);*/
 
             tx.commit();
             System.out.println("Datos creados correctamente");
